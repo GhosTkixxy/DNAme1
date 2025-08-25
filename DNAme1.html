@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced DNA Fingerprint Analyzer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Enhanced Splash Screen */
+        #splash-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0f1a, #0f2027, #152430);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1.2s ease-out;
+        }
+        
+        .splash-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .dna-loader {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin-bottom: 40px;
+        }
+        
+        .dna-strand {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top: 2px solid #4facfe;
+            border-bottom: 2px solid #00f2fe;
+            animation: rotate 3s linear infinite;
+            filter: drop-shadow(0 0 8px #4facfe);
+        }
+        
+        .dna-strand:nth-child(2) {
+            animation-delay: 0.2s;
+            border-top: 2px solid #ff6b6b;
+            border-bottom: 2px solid #ff9a3c;
+            filter: drop-shadow(0 0 8px #ff6b6b);
+        }
+        
+        .dna-strand:nth-child(3) {
+            animation-delay: 0.4s;
+            border-top: 2px solid #43e97b;
+            border-bottom: 2px solid #38f9d7;
+            filter: drop-shadow(0 0 8px #43e97b);
+        }
+        
+        .dna-nodes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: rotateReverse 3s linear infinite;
+        }
+        
+        .node {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #fff;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px #00f2fe, 0 0 25px #00f2fe;
+        }
+        
+        .node:nth-child(2) {
+            background: #ff6b6b;
+            box-shadow: 0 0 15px #ff6b6b, 0 0 25px #ff6b6b;
+        }
+        
+        .node:nth-child(3) {
+            background: #43e97b;
+            box-shadow: 0 0 15px #43e97b, 0 0 25px #43e97b;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes rotateReverse {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-360deg); }
+        }
+        
+        .app-name {
+            color: white;
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(79, 172, 254, 0.7);
+            letter-spacing: 1.5px;
+            background: linear-gradient(to right, #4facfe, #00f2fe, #43e97b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .app-tagline {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.4rem;
+            margin-bottom: 40px;
+            text-align: center;
+            max-width: 80%;
+            line-height: 1.6;
+        }
+        
+        .progress-container {
+            width: 400px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe, #43e97b);
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(79, 172, 254, 0.6);
+        }
+        
+        .loading-text {
+            color: white;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .loading-dots {
+            display: flex;
+            margin-left: 8px;
+        }
+        
+        .dot {
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .dot:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+        
+        .dot:nth-child(3) {
+            animation-delay: 1s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        /* Enhanced Main App */
+        #main-app {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            padding: 25px;
+        }
+        
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 1.7rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            margin-right: 12px;
+            color: #4facfe;
+            font-size: 2rem;
+            text-shadow: 0 0 10px rgba(79, 172, 254, 0.7);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+        
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 15px;
+            border-radius: 10px;
+        }
+        
+        .nav-links a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .app-content {
+            display: flex;
+            flex: 1;
+            gap: 25px;
+            overflow: hidden;
+        }
+        
+        .input-section {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            color: white;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 12px;
+            color: #4facfe;
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.25);
+            border-radius: 18px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .upload-area:hover {
+            border-color: rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .upload-icon {
+            font-size: 3.5rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 242, 254, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .results-section {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .results-placeholder {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.3rem;
+            flex-direction: column;
+        }
+        
+        .dna-visualization {
+            width: 100%;
+            height: 220px;
+            position: relative;
+            margin: 25px 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            padding: 15px;
+        }
+        
+        .dna-sequence {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+            line-height: 1.6;
+            max-height: 180px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stats-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .stat-value {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+        
+        .fingerprint-scan {
+            width: 180px;
+            height: 180px;
+            margin-bottom: 20px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .fingerprint-icon {
+            font-size: 8rem;
+            color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .scan-animation {
+            position: absolute;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to bottom, 
+                rgba(79, 172, 254, 0.8), 
+                rgba(0, 242, 254, 0.8));
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.8);
+            animation: scan 3s infinite;
+        }
+        
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 1024px) {
+            .app-content {
+                flex-direction: column;
+            }
+            
+            .container {
+                height: 95vh;
+                width: 95vw;
+                border-radius: 15px;
+            }
+            
+            .app-name {
+                font-size: 2.5rem;
+            }
+            
+            .app-tagline {
+                font-size: 1.2rem;
+            }
+            
+            .progress-container {
+                width: 300px;
+            }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Enhanced Splash Screen -->
+        <div id="splash-screen">
+            <div class="splash-content">
+                <div class="dna-loader">
+                    <div class="dna-strand"></div>
+                    <div class="dna-strand"></div>
+                    <div class="dna-strand"></div>
+                    <div class="dna-nodes">
+                        <div class="node"></div>
+                        <div class="node"></div>
+                        <div class="node"></div>
+                    </div>
+                </div>
+                <h1 class="app-name">DNA FINGERPRINT ANALYZER</h1>
+                <p class="app-tagline">Advanced genomic sequencing and biometric identification system</p>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <p class="loading-text">Initializing biometric algorithms<span class="loading-dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></p>
+            </div>
+        </div>
+        
+        <!-- Enhanced Main Application -->
+        <div id="main-app">
+            <div class="app-header">
+                <div class="logo">
+                    <i class="fas fa-dna"></i>
+                    <span>DNA FINGERPRINT ANALYZER</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#"><i class="fas fa-home"></i> Home</a>
+                    <a href="#"><i class="fas fa-chart-bar"></i> Analysis</a>
+                    <a href="#"><i class="fas fa-database"></i> Database</a>
+                    <a href="#"><i class="fas fa-cog"></i> Settings</a>
+                </div>
+            </div>
+            
+            <div class="app-content">
+                <div class="input-section">
+                    <h2 class="section-title"><i class="fas fa-dna"></i> DNA Sample Input</h2>
+                    <div class="upload-area" id="upload-area">
+                        <i class="upload-icon fas fa-file-medical-alt"></i>
+                        <p class="upload-text">Drag & drop your DNA sequence file here or click to browse<br>Supported formats: FASTA, GENBANK, PLAIN TEXT</p>
+                        <button class="btn"><i class="fas fa-upload"></i> Select File</button>
+                    </div>
+                    
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <div class="stat-label">Sequence Length</div>
+                            <div class="stat-value">0 bp</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">GC Content</div>
+                            <div class="stat-value">0%</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Patterns Found</div>
+                            <div class="stat-value">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn"><i class="fas fa-search"></i> Analyze DNA</button>
+                        <button class="btn btn-secondary"><i class="fas fa-broom"></i> Clear</button>
+                        <button class="btn btn-secondary"><i class="fas fa-question-circle"></i> Help</button>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <h2 class="section-title"><i class="fas fa-fingerprint"></i> Analysis Results</h2>
+                    <div class="dna-visualization">
+                        <div class="dna-sequence">
+                            > Sample DNA Sequence<br>
+                            ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGTTGGTATCAAGGTTACAAGACAGGTTTAAGGAGACCAATAGAAACTGGGCATGTGGAGACAGAGAAGACTCTTGGGTTTCTGATAGGCACTGACTCTCTCTGCCTATTGGTCTATTTTCCCACCCTTAGGCTGCTGGTGGTCTACCCTTGGACCCAGAGGTTCTTTGAGTCCTTTGGGGATCTGTCCACTCCTGATGCAGTTATGGGCAACCCTAAGGTGAAGGCTCATGGCAAGAAAGTGCTCGGTGCCTTTAGTGATGGCCTGGCTCACCTGGACAACCTCAAGGGCACCTTTGCCACACTGAGTGAGCTGCACTGTGACAAGCTGCACGTGGATCCTGAGAACTTCAGGGTGAGTCTATGGGACCCTTGATGTTTTCTTTCCCCTTCTTTTCTATGGTTAAGTTCATGTCATAGGAAGGGGAGAAGTAACAGGGTACAGTTTAGAATGGGAAACAGACGAATGATTGCATCAGTGTGGAAGTCTCAGGATCGTTTTAGTTTCTTTTATTTGCTGTTCATAACAATTGTTTTCTTTTGTTTAATTCTTGCTTTCTTTTTTTTTCTTCTCCGCAATTTTTACTATTATACTTAATGCCTTAACATTGTGTATAACAAAAGGAAATATCTCTGAGATACATTAAGTAACTTAAAAAAAAACTTTACACAGTCTGCCTAGTACATTACTATTTGGAATATATGTGTGCTTATTTGCATATTCATAATCTCCCTACTTTATTTTCTTTTATTTTTAATTGATACATAATCATTATACATATTTATGGGTTAAAGTGTAATGTTTTAATATGTGTACACATATTGACCAAATCAGGGTAATTTTGCATTTGTAATTTTAAAAAATGCTTTCTTCTTTTAATATACTTTTTTGTTTATCTTATTTCTAATACTTTCCCTAATCTCTTTCTTTCAGGGCAATAATGATACAATGTATCATGCCTCTTTGCACCATTCTAAAGAATAACAGTGATAATTTCTGGGTTAAGGCAATAGCAATATCTCTGCATATAAATATTTCTGCATATAAATTGTAACTGATGTAAGAGGTTTCATATTGCTAATAGCAGCTACAATCCAGCTACCATTCTGCTTTTATTTTATGGTTGGGTAAGG
+                        </div>
+                    </div>
+                    
+                    <div class="fingerprint-scan">
+                        <i class="fas fa-fingerprint fingerprint-icon"></i>
+                        <div class="scan-animation"></div>
+                    </div>
+                    
+                    <div class="results-placeholder">
+                        <i class="fas fa-microscope" style="font-size: 3.5rem; margin-bottom: 15px; color: rgba(255, 255, 255, 0.3);"></i>
+                        <span>Upload DNA sample to begin analysis</span>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn"><i class="fas fa-file-pdf"></i> Generate Report</button>
+                        <button class="btn btn-secondary"><i class="fas fa-download"></i> Export Results</button>
+                        <button class="btn btn-secondary"><i class="fas fa-share-alt"></i> Share</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Simulate loading process
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressBar = document.getElementById('progress-bar');
+            const splashScreen = document.getElementById('splash-screen');
+            const mainApp = document.getElementById('main-app');
+            const uploadArea = document.getElementById('upload-area');
+            
+            let progress = 0;
+            const loadingText = document.querySelector('.loading-text');
+            const messages = [
+                "Initializing biometric algorithms",
+                "Loading genomic databases",
+                "Calibrating sequence analyzers",
+                "Preparing visualization tools",
+                "Starting fingerprint recognition"
+            ];
+            let messageIndex = 0;
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 8;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    // Complete loading and show main app
+                    setTimeout(() => {
+                        splashScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            splashScreen.style.display = 'none';
+                            mainApp.style.display = 'flex';
+                        }, 1200);
+                    }, 800);
+                }
+                progressBar.style.width = progress + '%';
+                
+                // Change loading message every 20% progress
+                if (progress > (messageIndex + 1) * 20) {
+                    messageIndex++;
+                    if (messageIndex < messages.length) {
+                        loadingText.innerHTML = messages[messageIndex] + '<span class="loading-dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>';
+                    }
+                }
+            }, 300);
+            
+            // Upload area interaction
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'rgba(79, 172, 254, 0.8)';
+                this.style.backgroundColor = 'rgba(79, 172, 254, 0.1)';
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                this.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+                this.style.backgroundColor = 'rgba(255, 255, 255, 0.03)';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'rgba(79, 172, 254, 0.8)';
+                this.style.backgroundColor = 'rgba(79, 172, 254, 0.1)';
+                
+                // Simulate file processing
+                setTimeout(() => {
+                    this.querySelector('.upload-text').innerHTML = 'File received. Processing DNA sequence...';
+                    this.querySelector('.upload-icon').className = 'upload-icon fas fa-cog fa-spin';
+                    
+                    setTimeout(() => {
+                        this.querySelector('.upload-text').innerHTML = 'Analysis complete. Ready to identify fingerprint.';
+                        this.querySelector('.upload-icon').className = 'upload-icon fas fa-check-circle';
+                        this.querySelector('.upload-icon').style.color = '#43e97b';
+                    }, 2000);
+                }, 1000);
+            });
+            
+            uploadArea.addEventListener('click', function() {
+                this.querySelector('.upload-text').innerHTML = 'Simulating file selection...';
+                this.querySelector('.upload-icon').className = 'upload-icon fas fa-cog fa-spin';
+                
+                setTimeout(() => {
+                    this.querySelector('.upload-text').innerHTML = 'DNA sample loaded successfully. Click "Analyze DNA" to proceed.';
+                    this.querySelector('.upload-icon').className = 'upload-icon fas fa-dna';
+                    this.querySelector('.upload-icon').style.color = '#4facfe';
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>
